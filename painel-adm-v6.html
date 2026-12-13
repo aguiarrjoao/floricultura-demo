@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel Admin - Floricultura</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #f4f5f7; margin: 0; padding: 20px; color: #1f2937; }
+    .container { max-width: 800px; margin: 0 auto; }
+
+    /* Tela de Login */
+    .login-wrap {
+      min-height: 82vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .login-card {
+      background: #fff;
+      width: 100%;
+      max-width: 390px;
+      padding: 28px 24px;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    }
+    .login-card h1 { margin: 0 0 6px; font-size: 1.35rem; color: #14532d; }
+    .login-card p { margin: 0 0 18px; font-size: 0.9rem; color: #6b7280; }
+    .login-erro {
+      display: none;
+      background: #fee2e2;
+      color: #991b1b;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-top: 12px;
+    }
+
+    #painelConteudo { display: none; }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #fff;
+      padding: 14px 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      margin-bottom: 20px;
+    }
+    .topbar strong { font-size: 1.05rem; color: #14532d; }
+    .btn-sair {
+      width: auto;
+      margin: 0;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      background: #e5e7eb;
+      color: #1f2937;
+    }
+
+    .card { background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 20px; }
+    h1, h2 { margin-top: 0; font-size: 1.25rem; }
+    label { display: block; font-size: 0.875rem; font-weight: 600; margin: 12px 0 4px; }
+    input, select, textarea { width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 1rem; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+    .foto-box {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 8px;
+    }
+    .foto-box label:first-child { margin-top: 0; }
+    .foto-preview {
+      width: 96px;
+      height: 96px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-top: 10px;
+      border: 1px solid #d1d5db;
+      display: none;
+    }
+    .checkbox-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+    .checkbox-row input { width: auto; }
+    button { background: #15803d; color: #fff; border: none; padding: 12px 18px; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; width: 100%; margin-top: 16px; }
+    .btn-sec { background: #1d4ed8; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .item-list { display: flex; flex-direction: column; gap: 12px; }
+    .item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border: 1px solid #e5e7eb; border-radius: 10px; background: #fafafa; flex-wrap: wrap; }
+    .item img { width: 60px; height: 60px; object-fit: cover; border-radius: 8px; background: #ddd; }
+    .item-info { flex: 1; min-width: 180px; }
+    .item-info strong { display: block; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 0.75rem; font-weight: 600; margin-right: 4px; margin-top: 4px; }
+    .badge.ativo { background: #dcfce7; color: #166534; }
+    .badge.esgotado { background: #fee2e2; color: #991b1b; }
+    .badge.especial { background: #fef3c7; color: #92400e; }
+    .badge.upsell { background: #dbeafe; color: #1e40af; }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn-sm { width: auto; margin: 0; padding: 6px 10px; font-size: 0.8rem; }
+    .btn-esp { background: #b45309; }
+    .btn-ups { background: #2563eb; }
+    .btn-toggle { background: #4b5563; }
+    .btn-del { background: #dc2626; }
+    .logo-preview { height: 48px; object-fit: contain; margin-top: 8px; background: #f3f4f6; padding: 4px; border-radius: 6px; display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Tela de Login -->
+    <div class="login-wrap" id="telaLogin">
+      <div class="login-card">
+        <h1>Acesso ao Painel</h1>
+        <p>Digite a senha administrativa da floricultura para gerenciar o catálogo.</p>
+        <form onsubmit="fazerLogin(event)">
+          <label for="loginSenha">Senha</label>
+          <input type="password" id="loginSenha" placeholder="Digite sua senha" required>
+          <button type="submit" id="btnLogin">Entrar no Painel</button>
+        </form>
+        <div class="login-erro" id="loginErro"></div>
+      </div>
+    </div>
+
+    <!-- Conteúdo do Painel (liberado após login) -->
+    <div id="painelConteudo">
+      <div class="topbar">
+        <strong>Gerenciador do Catálogo</strong>
+        <button type="button" class="btn-sair" onclick="sairPainel()">Sair</button>
+      </div>
+
+      <div class="card">
+        <h2>Logo, Tema Sazonal e Banner</h2>
+
+        <div class="grid-2">
+          <div>
+            <label>Temática da Página</label>
+            <select id="tema">
+              <option value="padrao">Padrão (Verde Botânico)</option>
+              <option value="maes">Dia das Mães (Rosé &amp; Vinho)</option>
+              <option value="namorados">Dia dos Namorados (Carmim &amp; Ouro)</option>
+              <option value="natal">Natal / Fim de Ano (Pinho &amp; Dourado)</option>
+            </select>
+          </div>
+          <div>
+            <label>Cor Primária Customizada</label>
+            <input type="color" id="corPrimaria" value="#14532d" style="height: 42px; padding: 4px;">
+          </div>
+        </div>
+
+        <label>Logo da Floricultura (Upload ou URL)</label>
+        <input type="file" id="logoFile" accept="image/*">
+        <input type="text" id="logoUrl" placeholder="Ou cole aqui a URL direta da logo" style="margin-top: 8px;">
+        <img id="logoPreview" class="logo-preview" alt="Prévia da logo">
+
+        <label>Título do Banner Principal</label>
+        <input type="text" id="bannerTitulo" placeholder="Ex: Especial Dia das Mães: emocione quem você ama">
+
+        <label>Subtítulo do Banner Principal</label>
+        <input type="text" id="bannerSubtitulo" placeholder="Ex: Arranjos exclusivos preparados com flores frescas e entrega no mesmo dia.">
+
+        <label>Texto do Botão do Banner</label>
+        <input type="text" id="bannerBotao" placeholder="Ex: Ver presentes para o Dia das Mães">
+
+        <div class="grid-2">
+          <div>
+            <label>Título da Seção de Especiais</label>
+            <input type="text" id="especiaisTitulo" placeholder="Ex: Especiais &amp; Promoções">
+          </div>
+          <div>
+            <label>Subtítulo da Seção de Especiais</label>
+            <input type="text" id="especiaisSubtitulo" placeholder="Ex: Combos e ofertas escolhidas pela loja">
+          </div>
+        </div>
+
+        <button type="button" class="btn-sec" id="btnConfig" onclick="salvarConfig()">Salvar Aparência e Banner</button>
+      </div>
+
+      <div class="card">
+        <h1>Cadastrar Novo Arranjo ou Complemento</h1>
+
+        <label>Foto do Produto</label>
+        <div class="foto-box">
+          <div class="grid-2">
+            <div>
+              <label for="fotoCamera">Tirar foto agora (câmera)</label>
+              <input type="file" id="fotoCamera" accept="image/*" capture="environment">
+            </div>
+            <div>
+              <label for="fotoGaleria">Escolher da galeria</label>
+              <input type="file" id="fotoGaleria" accept="image/*">
+            </div>
+          </div>
+          <img id="fotoPreview" class="foto-preview" alt="Prévia da foto do produto">
+        </div>
+
+        <label>Nome do Produto</label>
+        <input type="text" id="nome" placeholder="Ex: Buquê 12 Rosas Colombianas / Caixa de Bombons">
+
+        <label>Categoria</label>
+        <select id="categoria">
+          <option value="Buquês">Buquês</option>
+          <option value="Orquídeas">Orquídeas</option>
+          <option value="Cestas">Cestas</option>
+          <option value="Arranjos">Arranjos</option>
+          <option value="Complementos">Complementos</option>
+          <option value="Condolências">Condolências</option>
+        </select>
+
+        <label>Preço (R$)</label>
+        <input type="number" id="preco" step="0.01" placeholder="149.90">
+
+        <label>Descrição</label>
+        <textarea id="descricao" rows="2" placeholder="Acompanha folhagens nobres, laço de cetim e cartão..."></textarea>
+
+        <div class="checkbox-row">
+          <input type="checkbox" id="prontaEntrega" checked>
+          <label for="prontaEntrega" style="margin:0;">Disponível para Pronta Entrega</label>
+        </div>
+
+        <div class="checkbox-row">
+          <input type="checkbox" id="especial">
+          <label for="especial" style="margin:0;">Destacar na seção de Especiais / Promoções</label>
+        </div>
+
+        <div class="checkbox-row">
+          <input type="checkbox" id="upsell">
+          <label for="upsell" style="margin:0;">Sugerir como Upsell ("Complete seu presente") dentro do carrinho</label>
+        </div>
+
+        <button type="button" id="btnSalvar" onclick="salvarProduto()">Salvar no Catálogo</button>
+      </div>
+
+      <div class="card">
+        <h2>Produtos Cadastrados</h2>
+        <div id="listaProdutos" class="item-list">Carregando...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbyESj0nhXLvcOHoxevYO8yyzpW8zHw8n5c2gIOsR0NUDvDwJcb1bX68tdFQo2rqMaQExw/exec';
+    let senhaAtual = sessionStorage.getItem('flor_admin_pass') || '';
+
+    function exibirErroLogin(msg) {
+      const el = document.getElementById('loginErro');
+      el.innerText = msg;
+      el.style.display = 'block';
+    }
+
+    function limparErroLogin() {
+      const el = document.getElementById('loginErro');
+      el.innerText = '';
+      el.style.display = 'none';
+    }
+
+    async function fazerLogin(event) {
+      event.preventDefault();
+      limparErroLogin();
+
+      const senha = document.getElementById('loginSenha').value.trim();
+      if (!senha) {
+        exibirErroLogin('Digite a senha para entrar.');
+        return;
+      }
+
+      const btn = document.getElementById('btnLogin');
+      btn.disabled = true;
+      btn.innerText = 'Verificando...';
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'login', password: senha })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          senhaAtual = senha;
+          sessionStorage.setItem('flor_admin_pass', senha);
+          document.getElementById('loginSenha').value = '';
+          await abrirPainel();
+        } else {
+          exibirErroLogin(data.error || 'Senha incorreta.');
+        }
+      } catch (err) {
+        exibirErroLogin('Não foi possível conectar ao servidor. Verifique a URL da API.');
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Entrar no Painel';
+      }
+    }
+
+    async function abrirPainel() {
+      document.getElementById('telaLogin').style.display = 'none';
+      document.getElementById('painelConteudo').style.display = 'block';
+      await Promise.all([carregarConfig(), carregarProdutos()]);
+    }
+
+    function sairPainel() {
+      senhaAtual = '';
+      sessionStorage.removeItem('flor_admin_pass');
+      document.getElementById('painelConteudo').style.display = 'none';
+      document.getElementById('telaLogin').style.display = 'flex';
+      document.getElementById('loginSenha').value = '';
+      limparErroLogin();
+    }
+
+    function obterArquivoFoto() {
+      const cam = document.getElementById('fotoCamera');
+      const gal = document.getElementById('fotoGaleria');
+      return (cam.files && cam.files[0]) || (gal.files && gal.files[0]) || null;
+    }
+
+    function atualizarPreviewFoto(file) {
+      const prev = document.getElementById('fotoPreview');
+      if (!file) {
+        prev.src = '';
+        prev.style.display = 'none';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        prev.src = e.target.result;
+        prev.style.display = 'block';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    document.getElementById('fotoCamera').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        document.getElementById('fotoGaleria').value = '';
+        atualizarPreviewFoto(file);
+      } else {
+        atualizarPreviewFoto(obterArquivoFoto());
+      }
+    });
+
+    document.getElementById('fotoGaleria').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        document.getElementById('fotoCamera').value = '';
+        atualizarPreviewFoto(file);
+      } else {
+        atualizarPreviewFoto(obterArquivoFoto());
+      }
+    });
+
+    function compressImage(file, maxWidth = 1000, quality = 0.82) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const scale = Math.min(1, maxWidth / img.width);
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function carregarConfig() {
+      const res = await fetch(API_URL + '?config=1');
+      const cfg = await res.json();
+      document.getElementById('tema').value = cfg.tema || 'padrao';
+      if (cfg.corPrimaria) document.getElementById('corPrimaria').value = cfg.corPrimaria;
+      document.getElementById('logoUrl').value = cfg.logoUrl || '';
+      document.getElementById('bannerTitulo').value = cfg.bannerTitulo || '';
+      document.getElementById('bannerSubtitulo').value = cfg.bannerSubtitulo || '';
+      document.getElementById('bannerBotao').value = cfg.bannerBotao || '';
+      document.getElementById('especiaisTitulo').value = cfg.especiaisTitulo || '';
+      document.getElementById('especiaisSubtitulo').value = cfg.especiaisSubtitulo || '';
+
+      if (cfg.logoUrl) {
+        const prev = document.getElementById('logoPreview');
+        prev.src = cfg.logoUrl;
+        prev.style.display = 'block';
+      }
+    }
+
+    async function salvarConfig() {
+      if (!senhaAtual) return sairPainel();
+
+      const btn = document.getElementById('btnConfig');
+      btn.disabled = true;
+      btn.innerText = 'Salvando configurações...';
+
+      const logoInput = document.getElementById('logoFile');
+      let logoBase64 = '';
+      let logoName = '';
+      if (logoInput.files.length > 0) {
+        logoBase64 = await compressImage(logoInput.files[0], 600, 0.9);
+        logoName = 'logo_' + Date.now() + '.jpg';
+      }
+
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'saveConfig',
+          password: senhaAtual,
+          tema: document.getElementById('tema').value,
+          corPrimaria: document.getElementById('corPrimaria').value,
+          logoUrl: document.getElementById('logoUrl').value.trim(),
+          logoBase64,
+          logoName,
+          bannerTitulo: document.getElementById('bannerTitulo').value.trim(),
+          bannerSubtitulo: document.getElementById('bannerSubtitulo').value.trim(),
+          bannerBotao: document.getElementById('bannerBotao').value.trim(),
+          especiaisTitulo: document.getElementById('especiaisTitulo').value.trim(),
+          especiaisSubtitulo: document.getElementById('especiaisSubtitulo').value.trim()
+        })
+      });
+
+      const data = await res.json();
+      btn.disabled = false;
+      btn.innerText = 'Salvar Aparência e Banner';
+
+      if (data.success) {
+        alert('Aparência e banner atualizados!');
+        logoInput.value = '';
+        carregarConfig();
+      } else {
+        alert('Erro: ' + data.error);
+      }
+    }
+
+    async function salvarProduto() {
+      if (!senhaAtual) return sairPainel();
+
+      const nome = document.getElementById('nome').value.trim();
+      const categoria = document.getElementById('categoria').value;
+      const preco = document.getElementById('preco').value;
+      const descricao = document.getElementById('descricao').value.trim();
+      const prontaEntrega = document.getElementById('prontaEntrega').checked;
+      const especial = document.getElementById('especial').checked;
+      const upsell = document.getElementById('upsell').checked;
+      const fotoFile = obterArquivoFoto();
+
+      if (!nome || !preco) {
+        alert('Preencha nome e preço.');
+        return;
+      }
+
+      const btn = document.getElementById('btnSalvar');
+      btn.disabled = true;
+      btn.innerText = 'Enviando foto e salvando...';
+
+      let imageBase64 = '';
+      let imageName = '';
+      if (fotoFile) {
+        imageBase64 = await compressImage(fotoFile);
+        imageName = Date.now() + '.jpg';
+      }
+
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'create',
+          password: senhaAtual,
+          nome,
+          categoria,
+          preco,
+          descricao,
+          prontaEntrega,
+          especial,
+          upsell,
+          imageBase64,
+          imageName
+        })
+      });
+
+      const data = await res.json();
+      btn.disabled = false;
+      btn.innerText = 'Salvar no Catálogo';
+
+      if (data.success) {
+        alert('Produto cadastrado!');
+        document.getElementById('nome').value = '';
+        document.getElementById('preco').value = '';
+        document.getElementById('descricao').value = '';
+        document.getElementById('especial').checked = false;
+        document.getElementById('upsell').checked = false;
+        document.getElementById('fotoCamera').value = '';
+        document.getElementById('fotoGaleria').value = '';
+        atualizarPreviewFoto(null);
+        carregarProdutos();
+      } else {
+        alert('Erro: ' + data.error);
+      }
+    }
+
+    async function carregarProdutos() {
+      if (!senhaAtual) return sairPainel();
+
+      const res = await fetch(API_URL + '?admin=1&password=' + encodeURIComponent(senhaAtual));
+      const produtos = await res.json();
+      const container = document.getElementById('listaProdutos');
+
+      if (!Array.isArray(produtos)) {
+        container.innerHTML = '<p>Não foi possível carregar os produtos.</p>';
+        return;
+      }
+
+      if (!produtos.length) {
+        container.innerHTML = '<p>Nenhum produto cadastrado.</p>';
+        return;
+      }
+
+      container.innerHTML = produtos.map(p => `
+        <div class="item">
+          <img src="${p.imagem || 'https://via.placeholder.com/60'}" alt="">
+          <div class="item-info">
+            <strong>${p.nome} — R$ ${Number(p.preco || 0).toFixed(2).replace('.', ',')}</strong>
+            <small>
+              ${p.categoria} •
+              <span class="badge ${p.status === 'Ativo' ? 'ativo' : 'esgotado'}">${p.status}</span>
+              ${p.especial ? '<span class="badge especial">Especial</span>' : ''}
+              ${p.upsell ? '<span class="badge upsell">Upsell</span>' : ''}
+            </small>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn-sm btn-esp" onclick="toggleEspecial('${p.id}')">${p.especial ? 'Tirar Especial' : 'Pôr Especial'}</button>
+            <button type="button" class="btn-sm btn-ups" onclick="toggleUpsell('${p.id}')">${p.upsell ? 'Tirar Upsell' : 'Pôr Upsell'}</button>
+            <button type="button" class="btn-sm btn-toggle" onclick="alterarStatus('${p.id}')">${p.status === 'Ativo' ? 'Pausar' : 'Ativar'}</button>
+            <button type="button" class="btn-sm btn-del" onclick="excluirProduto('${p.id}')">Excluir</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function toggleEspecial(id) {
+      if (!senhaAtual) return sairPainel();
+      await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'toggleEspecial', password: senhaAtual, id })
+      });
+      carregarProdutos();
+    }
+
+    async function toggleUpsell(id) {
+      if (!senhaAtual) return sairPainel();
+      await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'toggleUpsell', password: senhaAtual, id })
+      });
+      carregarProdutos();
+    }
+
+    async function alterarStatus(id) {
+      if (!senhaAtual) return sairPainel();
+      await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'toggleStatus', password: senhaAtual, id })
+      });
+      carregarProdutos();
+    }
+
+    async function excluirProduto(id) {
+      if (!senhaAtual) return sairPainel();
+      if (!confirm('Tem certeza que deseja excluir?')) return;
+      await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'delete', password: senhaAtual, id })
+      });
+      carregarProdutos();
+    }
+
+    if (senhaAtual) {
+      abrirPainel();
+    }
+  </script>
+</body>
+</html>
